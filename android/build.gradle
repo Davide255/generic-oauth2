@@ -37,7 +37,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     lintOptions {
@@ -49,11 +49,13 @@ android {
         targetCompatibility JavaVersion.VERSION_21
     }
 
-    unitTestVariants.all {
-        it.mergedFlavor.manifestPlaceholders += [
-            appAuthRedirectScheme: "com.getcapacitor.community.genericoauth2app"
-        ]
-    }
+    // AGP 9 removed `unitTestVariants`; this only set a manifest placeholder
+    // for the library's own unit tests.
+//    unitTestVariants.all {
+//        it.mergedFlavor.manifestPlaceholders += [
+//            appAuthRedirectScheme: "com.getcapacitor.community.genericoauth2app"
+//        ]
+//    }
 
 //    testOptions {
 //        unitTests {
