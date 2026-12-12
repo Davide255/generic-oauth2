@@ -621,7 +621,16 @@ extension Data {
 
 extension GenericOAuth2Plugin: ASWebAuthenticationPresentationContextProviding {
   public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-    return bridge?.viewController?.view.window ?? UIWindow()
+    // Capacitor invokes plugin calls off the main thread, but UIKit's view/window
+    // properties are only safe to read on main — reading them here directly raced
+    // with the main thread and intermittently returned nil, silently falling back
+    // to a blank, unattached UIWindow() as the auth session's anchor.
+    if Thread.isMainThread {
+      return bridge?.viewController?.view.window ?? UIWindow()
+    }
+    return DispatchQueue.main.sync {
+      bridge?.viewController?.view.window ?? UIWindow()
+    }
   }
 }
 
